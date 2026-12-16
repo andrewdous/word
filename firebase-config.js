@@ -10,5 +10,5 @@ self.FIREBASE_CONFIG = {
 };
 // Public Web Push key (Project settings > Cloud Messaging > Web Push certificates).
 self.VAPID_KEY = "BAvcyx_BPay5FlSEdhD65jDO7aBLjlMZ6rPg8lc-ClTDXg6BbxdzXLWUz2_CApMZa6lLhbu2bOO7UHFZimmgoK0";
-// Change to true after turning on Google under Firebase > Authentication > Sign-in method.
-self.GOOGLE_SIGN_IN = false;
+// Shows the Google button. Google must be on under Firebase > Authentication > Sign-in method.
+self.GOOGLE_SIGN_IN = true;
