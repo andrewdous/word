@@ -1,0 +1,53 @@
+name: Daily reading reminders
+
+on:
+  schedule:
+    - cron: "7 * * * *"   # every hour, 7 minutes past (GitHub can run a few minutes late)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only list who would get a reminder, without sending"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reminders
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    env:
+      # Steps are skipped until the Firebase key is added as a secret
+      READY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install
+        if: env.READY == 'true'
+        working-directory: scripts
+        run: npm install --no-audit --no-fund
+      - name: Send reminders
+        if: env.READY == 'true'
+        working-directory: scripts
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          APP_URL: ${{ vars.APP_URL }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: node send-daily.js
+      # GitHub pauses hourly jobs in repos with no activity for 60 days.
+      # This adds an empty commit every 50 days so reminders keep running.
+      - name: Keep the schedule alive
+        run: |
+          last=$(git log -1 --format=%ct)
+          if [ $(( ( $(date +%s) - last ) / 86400 )) -ge 50 ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git commit --allow-empty -m "Keep daily reminders running"
+            git push
+          fi
