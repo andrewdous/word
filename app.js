@@ -170,8 +170,12 @@ function iosfirst() {
 }
 
 function welcome() {
-  app.innerHTML = `<section class="narrow"><h1>Welcome. Let’s set up your plan.</h1>
+  const signedIn = ON && me() && !me().isAnonymous;
+  app.innerHTML = `<section class="narrow">${signedIn ? `<h1>You’re signed in. Add your name.</h1>
+    <p class="note ok"><strong>✓ Signed in with Google${me().email ? " as " + esc(me().email) : ""}.</strong> Your progress will be saved to this account, so you can open your plan on any device.</p>`
+    : `<h1>Welcome. Let’s set up your plan.</h1>
     <p class="lede">Tell us your name, then answer a few questions to get a reading plan made for you.</p>
+    ${GOOGLE ? `<p class="note"><strong>Please note:</strong> if you don’t sign in with Google, your progress will only be saved on this device.</p>` : ""}`}
     <form id="wf" novalidate>
       <label class="f" for="nm">Your name</label>
       <input class="txt" id="nm" maxlength="40" autocomplete="given-name" required value="${esc(local.draftName || (me() && me().displayName) || "")}">
@@ -180,9 +184,9 @@ function welcome() {
       <p class="hint">${ON ? "Only you and the person who runs this app can see these." : "Saved only on this device."}</p>
       <button class="btn wide" style="margin-top:20px" type="submit" id="cont">Continue</button>
     </form>
-    ${GOOGLE ? `<div class="or">or</div>
+    ${signedIn ? `<p class="hint">Not your account? <button class="ghost" id="notme" type="button">Sign out</button></p>` : GOOGLE ? `<div class="or">or</div>
       <button class="btn white wide" id="gg" type="button"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Sign in with Google</button>
-      <p class="hint">Without Google, your plan is saved on this phone only. Sign in with Google to open your plan on any device, or to get back a plan you already made.</p>` : ""}
+      <p class="hint">Sign in with Google to open your plan on any device, or to get back a plan you already made.</p>` : ""}
   </section>`;
   $("#nm").addEventListener("input", e => { local.draftName = e.target.value; saveLocal(); });
   $("#wf").onsubmit = async e => {
@@ -203,9 +207,11 @@ function welcome() {
   const g = $("#gg");
   if (g) g.onclick = async () => {
     g.disabled = true;
-    if (await google()) { if (U && U.name) { toast("Welcome back, " + U.name); render(); return; } toast("Signed in. Add your name to continue."); render("welcome"); return; }
+    if (await google()) { if (U && U.name) { toast("Welcome back, " + U.name); render(); return; } render("welcome"); scrollTo(0, 0); $("#nm").focus(); return; }
     g.disabled = false;
   };
+  const n = $("#notme");
+  if (n) n.onclick = async () => { n.disabled = true; await F.au.signOut(F.auth); U = null; delete local.draftName; saveLocal(); render(); };
 }
 
 function install() {
