@@ -1,0 +1,7 @@
+{
+  "name": "into-the-deep-reminders",
+  "private": true,
+  "description": "Sends each person's daily reading reminder through Firebase Cloud Messaging.",
+  "scripts": { "send": "node send-daily.js" },
+  "dependencies": { "firebase-admin": "^12.7.0" }
+}
