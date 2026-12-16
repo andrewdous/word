@@ -25,7 +25,7 @@ Until you finish step 2, the app still works but saves plans on each device only
 ## 2. Connect Firebase (15 minutes)
 
 1. Go to **console.firebase.google.com** → **Create a project** (any name). Google Analytics isn't needed.
-2. **Build → Authentication → Get started.** On *Sign-in method*, turn on **Anonymous** and **Google**.
+2. **Build → Authentication → Get started.** On *Sign-in method*, turn on **Anonymous**. Google is optional: to offer it, turn on **Google** there too, then set `GOOGLE_SIGN_IN` to `true` in `firebase-config.js`. Until then the app hides the Google button.
    Then in **Settings → Authorized domains**, click **Add domain** and add `andrewdous.github.io`.
 3. **Build → Firestore Database → Create database.** Pick a location near you and start in **production mode**.
    Open the **Rules** tab, replace everything with the contents of `firestore.rules`, and click **Publish**.
@@ -52,7 +52,7 @@ If your app's address isn't `https://andrewdous.github.io/word/` (for example, a
 ## How it works for a grad
 
 1. **Open the link.** On iPhone, the app first asks them to add it to the home screen, because iPhones only allow notifications from home-screen apps.
-2. **Register:** their name and, if they want, a phone number. Or **Sign in with Google**, which lets them open the plan on any device and get it back on a new phone. Without Google, the plan lives on that phone only.
+2. **Register:** their name and, if they want, a phone number. If Google sign-in is switched on, they can **Sign in with Google** instead, which lets them open the plan on any device and get it back on a new phone. Without Google, the plan lives on that phone only.
 3. **Install:** Android shows a **Download the app** button. iPhone shows the Share → Add to Home Screen steps.
 4. **Answer 10 questions** and get their plan.
 5. **Each day:** a reminder at their chosen time (only if they haven't read yet that day). Tapping it opens today's reading. "I've read it" saves their progress and moves to the next reading. If they fall behind, the plan waits for them, and one tap restarts the dates from today.
