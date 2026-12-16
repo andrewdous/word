@@ -46,7 +46,7 @@ function local(now, tz) {
       title = d.rest ? `${name ? name + ", it’s" : "It’s"} catch-up day` : `${name ? name + ", day" : "Day"} ${d.n} is ready`;
       body = d.rest ? `Catch up on a missed day, or read ${d.anchor[2]}.` : `${d.label}. ${P.minutes} with God today. Tap to start.`;
     }
-    if (DRY) { console.log("[dry run]", doc.id, title, "|", body); sent++; continue; }
+    if (DRY) { sent++; continue; }   // no names or plans here: logs of a public repository are public
     try {
       const res = await fcm.sendEachForMulticast({
         tokens,
@@ -59,7 +59,7 @@ function local(now, tz) {
       if (finished) update.notify = false;
       await doc.ref.update(update);
       if (res.successCount) sent++; else failed++;
-    } catch (e) { failed++; console.error("Send failed for", doc.id, e.message); }
+    } catch (e) { failed++; console.error("Send failed:", e.code || "unknown error"); }
   }
-  console.log(`Checked ${snap.size} people with reminders on: ${sent} sent, ${skipped} not due, ${failed} failed.`);
+  console.log(`Checked ${snap.size} people with reminders on: ${sent} ${DRY ? "would be sent (dry run)" : "sent"}, ${skipped} not due, ${failed} failed.`);
 })().catch(e => { console.error(e); process.exit(1); });
